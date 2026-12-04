@@ -1,0 +1,174 @@
+@import 'tailwindcss';
+
+/*
+ * HomePass design tokens
+ *   canvas  #FFFFFF   surface  #F8FAFC (slate-50)   ink  #0F172A (slate-900)
+ *   blueprint teal #0D9488 (teal-600)   warm amber #D97706 (amber-600)
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    color: #0f172a;
+    background: #ffffff;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+  input[type='date'] {
+    min-height: 2.375rem;
+  }
+}
+
+/* Faint blueprint grid used on the buyer welcome banner. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(45, 212, 191, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Floor plan interaction affordances */
+.room-block:focus {
+  outline: none;
+}
+.room-block:hover .room-rect,
+.room-block:focus-visible .room-rect {
+  stroke: #0d9488;
+}
+.pin-marker:focus {
+  outline: none;
+}
+.pin-marker:focus-visible circle {
+  stroke: #0f172a;
+}
+.pin-marker {
+  transition: filter 120ms ease;
+}
+.pin-marker:hover {
+  filter: drop-shadow(0 2px 4px rgb(15 23 42 / 0.35));
+}
+
+/* Drawer & toast motion */
+@keyframes hp-fade {
+  from { opacity: 0; }
+}
+@keyframes hp-sheet {
+  from { transform: translateY(24px); opacity: 0; }
+}
+@keyframes hp-slide {
+  from { transform: translateX(32px); opacity: 0; }
+}
+.drawer-backdrop {
+  animation: hp-fade 160ms ease-out;
+}
+.drawer-panel {
+  animation: hp-sheet 200ms ease-out;
+}
+@media (min-width: 40rem) {
+  .drawer-panel {
+    animation-name: hp-slide;
+  }
+}
+.toast {
+  animation: hp-sheet 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .drawer-backdrop, .drawer-panel, .toast { animation: none; }
+}
+
+/* ─────────────────────────── Print handover booklet ─────────────────────────── */
+
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    font-size: 10.5pt;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-manual {
+    display: block !important;
+    line-height: 1.4;
+  }
+  .print-cover {
+    min-height: 240mm;
+    padding-top: 30mm;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .print-avoid,
+  .print-room,
+  .print-table tr {
+    break-inside: avoid;
+  }
+  .print-plans {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6mm;
+  }
+  .status-badge svg {
+    display: none;
+  }
+}
+
+.print-h1 {
+  font-size: 16pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-bottom: 3px solid #0d9488;
+  padding-bottom: 2mm;
+  margin-bottom: 4mm;
+}
+.print-h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 6mm 0 2mm;
+  color: #0f766e;
+}
+.print-room {
+  margin-bottom: 7mm;
+}
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.print-table th,
+.print-table td {
+  border: 1px solid #cbd5e1;
+  padding: 1.5mm 2mm;
+  text-align: left;
+  vertical-align: top;
+}
+.print-table thead th,
+.print-table tbody th {
+  background: #f1f5f9;
+  font-weight: 600;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+}
+.print-swatch {
+  display: inline-block;
+  width: 6mm;
+  height: 4mm;
+  border: 1px solid #94a3b8;
+  border-radius: 1px;
+}
