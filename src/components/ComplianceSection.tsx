@@ -1,20 +1,11 @@
-import { AppWindow, CalendarCheck2, CheckCircle2, Clock, Flame, Home, Leaf, Plus, ShieldCheck, Siren, Trash2, TriangleAlert, Zap, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { COMPLIANCE_CATEGORIES } from '../lib/constants';
 import { addMonths, dueStatus, formatDate, relativeDue, todayIso, warrantyStatus } from '../lib/dates';
 import { uid } from '../lib/ids';
-import type { ComplianceCategory, ComplianceItem, DueStatus, Property } from '../types/property';
-import { Button, Card, EmptyState, Field, SectionHeader, SelectField, StatusBadge, WarrantyBadge, cx } from './ui';
-
-const CATEGORY_ICONS: Record<ComplianceCategory, LucideIcon> = {
-  Gas: Flame,
-  Electrical: Zap,
-  Windows: AppWindow,
-  'Roof & Gutters': Home,
-  'Fire Safety': Siren,
-  Energy: Leaf,
-  Other: ShieldCheck,
-};
+import type { ComplianceItem, DueStatus, Property } from '../types/property';
+import { Button, EmptyState, Field, SectionHeader, SelectField, StatusBadge, WarrantyBadge, cx } from './ui';
 
 const STATUS_ORDER: Record<DueStatus, number> = { 'action-needed': 0, 'due-soon': 1, valid: 2 };
 
@@ -33,8 +24,11 @@ interface Props {
   onOpenRoom: (roomId: string) => void;
 }
 
+const GRID = 'md:grid md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_7.5rem_9.5rem_9rem] md:gap-x-5';
+
 export function ComplianceSection({ property, editable, update, onOpenRoom }: Props) {
   const items = sortCompliance(property.compliance);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const counts = { valid: 0, 'due-soon': 0, 'action-needed': 0 } as Record<DueStatus, number>;
   items.forEach((i) => counts[dueStatus(i.nextDue)]++);
 
@@ -61,19 +55,27 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
 
   const add = () => {
     const today = todayIso();
-    const item: ComplianceItem = { id: uid('cmp'), title: 'New certificate / service', category: 'Other', lastCompleted: today, nextDue: addMonths(today, 12), intervalMonths: 12, provider: '', reference: '', notes: '' };
+    const id = uid('cmp');
     update((d) => {
-      d.compliance.push(item);
+      d.compliance.push({ id, title: 'New certificate or service', category: 'Other', lastCompleted: today, nextDue: addMonths(today, 12), intervalMonths: 12, provider: '', reference: '', notes: '' });
     });
+    setEditingId(id);
   };
 
+  const summary = [
+    counts['action-needed'] && `${counts['action-needed']} overdue`,
+    counts['due-soon'] && `${counts['due-soon']} due in the next 60 days`,
+    `${counts.valid} up to date`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
-    <section id="compliance" className="scroll-mt-20">
+    <section id="compliance" aria-labelledby="compliance-title" className="scroll-mt-20">
       <SectionHeader
-        icon={CalendarCheck2}
-        eyebrow="Property-wide"
-        title="Compliance & service timeline"
-        subtitle="Certificates and recurring maintenance, sorted by what needs attention first."
+        id="compliance-title"
+        title="Certificates and servicing"
+        subtitle={items.length ? `${summary.charAt(0).toUpperCase()}${summary.slice(1)}.` : 'Gas safety, electrics, windows, roof and other recurring checks.'}
         actions={
           editable && (
             <Button icon={Plus} onClick={add}>
@@ -83,154 +85,144 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
         }
       />
 
-      <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
-        <SummaryTile label="Action Needed" value={counts['action-needed']} icon={TriangleAlert} className="text-red-700 bg-red-50 ring-red-600/15" />
-        <SummaryTile label="Due Soon" value={counts['due-soon']} icon={Clock} className="text-amber-800 bg-amber-50 ring-amber-600/20" />
-        <SummaryTile label="Valid" value={counts.valid} icon={CheckCircle2} className="text-teal-800 bg-teal-50 ring-teal-600/20" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_20rem]">
-        <Card className="min-w-0 p-4 sm:p-5">
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0">
           {items.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title="No certificates logged">
-              Add gas safety, EICR, FENSA and other certificates.
+            <EmptyState icon={ShieldCheck} title="No certificates recorded">
+              Add the gas safety record, EICR, FENSA certificate and any regular servicing.
             </EmptyState>
           ) : (
-            <ol className="relative space-y-3">
-              {items.map((item) => {
-                const status = dueStatus(item.nextDue);
-                const Icon = CATEGORY_ICONS[item.category];
-                return (
-                  <li
-                    key={item.id}
-                    className={cx(
-                      'rounded-xl border p-4 transition-colors',
-                      status === 'action-needed' ? 'border-red-200 bg-red-50/40' : status === 'due-soon' ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200',
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-teal-300">
-                        <Icon className="size-[18px]" aria-hidden />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {editable ? (
-                            <input className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={item.title} onChange={(e) => set(item.id, 'title', e.target.value)} aria-label="Certificate title" />
-                          ) : (
-                            <h3 className="text-sm font-semibold text-slate-900 sm:text-[15px]">{item.title}</h3>
-                          )}
+            <div role="table" aria-label="Certificates and servicing schedule">
+              <div role="row" className={cx('hidden border-b-2 border-slate-900 pb-2 text-[13px] text-slate-600', GRID)}>
+                <span role="columnheader">Certificate or service</span>
+                <span role="columnheader">Carried out by</span>
+                <span role="columnheader">Last done</span>
+                <span role="columnheader">Next due</span>
+                <span role="columnheader">Status</span>
+              </div>
+              <div role="rowgroup" className="divide-y divide-line border-b border-line">
+                {items.map((item) => {
+                  const status = dueStatus(item.nextDue);
+                  const editing = editable && editingId === item.id;
+                  return (
+                    <div key={item.id} role="row" className={cx('relative py-4', status === 'action-needed' && 'bg-red-50/60', status === 'due-soon' && 'bg-amber-50/50')}>
+                      {status !== 'valid' && <span aria-hidden className={cx('absolute inset-y-0 -left-3 w-[3px]', status === 'action-needed' ? 'bg-red-600' : 'bg-amber-500')} />}
+                      <div className={cx('grid grid-cols-2 gap-x-4 gap-y-2', GRID)}>
+                        <div role="cell" className="col-span-2 min-w-0 md:col-span-1">
+                          <p className="text-[16px] font-semibold leading-snug text-slate-900">{item.title}</p>
+                          <p className="text-[13px] text-slate-600">{item.category}</p>
+                        </div>
+                        <div role="cell" className="col-span-2 min-w-0 text-[14px] leading-6 text-slate-800 md:col-span-1">
+                          {item.provider || <span className="text-slate-500">Not recorded</span>}
+                          {item.reference && <span className="block break-words text-[13px] text-slate-600">{item.reference}</span>}
+                        </div>
+                        <div role="cell" className="text-[14px] text-slate-800">
+                          <span className="text-[13px] text-slate-600 md:hidden">Last done </span>
+                          {formatDate(item.lastCompleted)}
+                        </div>
+                        <div role="cell" className="text-[14px] text-slate-800">
+                          <span className="text-[13px] text-slate-600 md:hidden">Next due </span>
+                          <span className={cx(status !== 'valid' && 'font-semibold text-slate-900')}>{item.nextDue ? formatDate(item.nextDue) : 'One-off'}</span>
+                          <span className="block text-[13px] text-slate-600">{relativeDue(item.nextDue)}</span>
+                        </div>
+                        <div role="cell" className="col-span-2 flex flex-wrap items-start gap-x-4 gap-y-2 md:col-span-1 md:flex-col md:gap-1">
                           <StatusBadge status={status} />
+                          {editable && !editing && (
+                            <span className="flex gap-3">
+                              {item.intervalMonths !== null && (
+                                <button type="button" className="min-h-9 cursor-pointer text-[13px] font-medium text-teal-700 underline underline-offset-4 md:min-h-0" onClick={() => markDone(item)}>
+                                  Log as done
+                                </button>
+                              )}
+                              <button type="button" className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[13px] text-slate-600 underline underline-offset-4 hover:text-slate-900 md:min-h-0" onClick={() => setEditingId(item.id)}>
+                                <Pencil className="size-3.5" aria-hidden />
+                                Edit
+                              </button>
+                            </span>
+                          )}
                         </div>
-                        {!editable && (
-                          <>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                              {item.category} · {item.provider || 'Provider not recorded'}
-                            </p>
-                            <div className="mt-2.5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-                              <Mini label="Last completed" value={formatDate(item.lastCompleted)} />
-                              <Mini label="Next due" value={item.nextDue ? formatDate(item.nextDue) : 'One-off'} strong={status !== 'valid'} />
-                              <Mini label="Status" value={relativeDue(item.nextDue)} className="col-span-2 sm:col-span-1" />
+                      </div>
+                      {!editing && item.notes && <p className="mt-2 max-w-[75ch] text-[14px] leading-6 text-slate-600">{item.notes}</p>}
+
+                      {editing && (
+                        <div className="mt-4 border-l-2 border-teal-600 pl-4">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <Field label="Title" value={item.title} onChange={(v) => set(item.id, 'title', v)} editable className="sm:col-span-2" />
+                            <SelectField label="Category" value={item.category} options={COMPLIANCE_CATEGORIES} onChange={(v) => set(item.id, 'category', v)} editable />
+                            <Field
+                              label="Repeats every (months)"
+                              type="number"
+                              value={item.intervalMonths === null ? '' : String(item.intervalMonths)}
+                              onChange={(v) => set(item.id, 'intervalMonths', v.trim() === '' ? null : Math.max(1, Math.round(Number(v)) || 1))}
+                              editable
+                              placeholder="Leave empty if one-off"
+                            />
+                            <Field label="Last done" type="date" value={item.lastCompleted} onChange={(v) => set(item.id, 'lastCompleted', v)} editable />
+                            <Field label="Next due" type="date" value={item.nextDue} onChange={(v) => set(item.id, 'nextDue', v)} editable />
+                            <Field label="Carried out by" value={item.provider} onChange={(v) => set(item.id, 'provider', v)} editable className="sm:col-span-2" />
+                            <Field label="Certificate reference" value={item.reference} onChange={(v) => set(item.id, 'reference', v)} editable className="sm:col-span-2" />
+                            <Field label="Notes" value={item.notes} onChange={(v) => set(item.id, 'notes', v)} editable multiline className="sm:col-span-2" />
+                          </div>
+                          <div className="mt-4 flex flex-wrap justify-between gap-2">
+                            <div className="flex flex-wrap gap-2">
+                              <Button size="sm" variant="primary" onClick={() => setEditingId(null)}>
+                                Done
+                              </Button>
+                              <Button size="sm" icon={CheckCircle2} onClick={() => markDone(item)}>
+                                Log as done today
+                              </Button>
                             </div>
-                            {(item.reference || item.notes) && (
-                              <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                                {item.reference && <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{item.reference}</span>}
-                                {item.notes}
-                              </p>
-                            )}
-                          </>
-                        )}
-                      </div>
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              icon={Trash2}
+                              onClick={() => {
+                                if (window.confirm(`Remove “${item.title}” from the schedule?`))
+                                  update((d) => {
+                                    d.compliance = d.compliance.filter((c) => c.id !== item.id);
+                                  });
+                              }}
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-
-                    {editable && (
-                      <div className="mt-3 space-y-3">
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          <SelectField label="Category" value={item.category} options={COMPLIANCE_CATEGORIES} onChange={(v) => set(item.id, 'category', v)} editable />
-                          <Field label="Last completed" type="date" value={item.lastCompleted} onChange={(v) => set(item.id, 'lastCompleted', v)} editable />
-                          <Field label="Next due" type="date" value={item.nextDue} onChange={(v) => set(item.id, 'nextDue', v)} editable />
-                          <Field
-                            label="Repeat (months)"
-                            type="number"
-                            value={item.intervalMonths === null ? '' : String(item.intervalMonths)}
-                            onChange={(v) => set(item.id, 'intervalMonths', v.trim() === '' ? null : Math.max(1, Math.round(Number(v)) || 1))}
-                            editable
-                            placeholder="One-off"
-                          />
-                          <Field label="Provider" value={item.provider} onChange={(v) => set(item.id, 'provider', v)} editable className="col-span-2" />
-                          <Field label="Certificate ref." value={item.reference} onChange={(v) => set(item.id, 'reference', v)} editable mono className="col-span-2" />
-                          <Field label="Notes" value={item.notes} onChange={(v) => set(item.id, 'notes', v)} editable multiline className="col-span-2 sm:col-span-4" />
-                        </div>
-                        <div className="flex flex-wrap justify-between gap-2">
-                          <Button size="sm" variant="primary" icon={CheckCircle2} onClick={() => markDone(item)}>
-                            Log completed today{item.intervalMonths ? ' & roll forward' : ''}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            icon={Trash2}
-                            onClick={() => {
-                              if (window.confirm(`Remove “${item.title}”?`))
-                                update((d) => {
-                                  d.compliance = d.compliance.filter((c) => c.id !== item.id);
-                                });
-                            }}
-                          >
-                            Remove
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+                  );
+                })}
+              </div>
+            </div>
           )}
-        </Card>
+        </div>
 
-        <Card className="h-fit p-4 sm:p-5">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Appliance warranties in force</h3>
+        <aside aria-labelledby="warranties-title" className="min-w-0">
+          <h3 id="warranties-title" className="border-b-2 border-slate-900 pb-2 text-[15px] font-semibold text-slate-900">
+            Appliance warranties still running
+          </h3>
           {warranties.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-400">No active warranties recorded.</p>
+            <p className="mt-3 text-[14px] text-slate-500">None recorded.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {warranties.map(({ room, a, status }) => (
                 <li key={a.id}>
-                  <button type="button" onClick={() => onOpenRoom(room.id)} className="flex w-full items-start gap-2 py-2.5 text-left hover:bg-slate-50">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900">{a.name}</p>
-                      <p className="truncate text-xs text-slate-500">
-                        {a.brand} · {room.name} · until {formatDate(a.warrantyExpiry)}
-                      </p>
-                    </div>
-                    <WarrantyBadge status={status} />
+                  <button type="button" onClick={() => onOpenRoom(room.id)} className="group w-full cursor-pointer py-3 text-left focus-visible:outline-2 focus-visible:outline-teal-600">
+                    <span className="block text-[15px] font-medium text-slate-900 group-hover:underline group-hover:underline-offset-4">{a.name}</span>
+                    <span className="block text-[13px] text-slate-600">
+                      {a.brand}, {room.name.toLowerCase()}. Until {formatDate(a.warrantyExpiry)}
+                    </span>
+                    {status === 'expiring' && (
+                      <span className="mt-1 block">
+                        <WarrantyBadge status={status} />
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </aside>
       </div>
     </section>
-  );
-}
-
-function SummaryTile({ label, value, icon: Icon, className }: { label: string; value: number; icon: LucideIcon; className: string }) {
-  return (
-    <div className={cx('rounded-xl px-3 py-3 ring-1 ring-inset sm:px-4', className)}>
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider sm:text-xs">
-        <Icon className="size-3.5 shrink-0" aria-hidden />
-        <span className="truncate">{label}</span>
-      </div>
-      <p className="mt-1 font-mono text-2xl font-semibold">{value}</p>
-    </div>
-  );
-}
-
-function Mini({ label, value, strong, className }: { label: string; value: string; strong?: boolean; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className={cx('text-sm', strong ? 'font-semibold text-slate-900' : 'text-slate-700')}>{value}</p>
-    </div>
   );
 }

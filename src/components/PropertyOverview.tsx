@@ -1,16 +1,9 @@
-import { Building2, CalendarDays, Cable, Droplets, Flame, Gift, Mail, PlugZap, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { COUNCIL_TAX_BANDS, EPC_RATINGS, PROPERTY_TYPES, TENURES, UTILITY_KINDS, UTILITY_LABELS } from '../lib/constants';
 import { formatDate } from '../lib/dates';
-import type { Property, UtilityKind } from '../types/property';
-import { Card, EpcBadge, Field, SelectField } from './ui';
-
-const UTILITY_ICONS: Record<UtilityKind, LucideIcon> = {
-  gas: Flame,
-  electric: PlugZap,
-  water: Droplets,
-  broadband: Cable,
-};
+import type { Property } from '../types/property';
+import { EpcBadge, Field, SelectField } from './ui';
 
 interface Props {
   property: Property;
@@ -25,141 +18,130 @@ export function PropertyOverview({ property, editable, update }: Props) {
       d.overview[key] = value;
     });
 
-  return (
-    <section id="overview" className="scroll-mt-20">
-      {!editable && (
-        <div className="mb-5 overflow-hidden rounded-2xl bg-slate-900 text-white">
-          <div className="blueprint-grid relative px-5 py-6 sm:px-8 sm:py-8">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">
-              <Gift className="size-4" aria-hidden /> Welcome home
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{o.address || 'Your new home'}</h1>
-            {h.welcomeMessage && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">{h.welcomeMessage}</p>}
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
-              {h.sellerName && (
-                <span className="flex items-center gap-1.5">
-                  <Mail className="size-4 text-teal-300" aria-hidden /> From {h.sellerName}
-                  {h.sellerContact ? ` · ${h.sellerContact}` : ''}
-                </span>
-              )}
-              {h.handoverDate && (
-                <span className="flex items-center gap-1.5">
-                  <CalendarDays className="size-4 text-teal-300" aria-hidden /> Keys handed over {formatDate(h.handoverDate)}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+  const [street, ...rest] = (o.address || 'Untitled property').split(',');
+  const locality = rest.join(',').trim();
 
-      <Card className="overflow-hidden">
-        <div className="grid grid-cols-1 gap-0 lg:grid-cols-[1.35fr_1fr]">
-          <div className="border-b border-slate-200 p-5 sm:p-6 lg:border-b-0 lg:border-r">
-            <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-teal-600/20">
-                <Building2 className="size-5" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Property summary</p>
+  return (
+    <section id="overview" aria-labelledby="overview-title" className="scroll-mt-20">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
+        {/* Address */}
+        <div className="min-w-0">
+          <h1 id="overview-title" className="type-wide text-[34px] font-bold leading-[1.05] text-slate-900 sm:text-[48px] lg:text-[56px]">
+            {street}
+            {locality && <span className="mt-2 block text-[20px] font-medium leading-tight text-slate-600 sm:text-[24px]">{locality}</span>}
+          </h1>
+          {!editable && <p className="mt-3 text-[17px] font-semibold tracking-wide text-slate-900">{o.postcode}</p>}
+          {editable && (
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+              <Field label="Address" value={o.address} onChange={(v) => set('address', v)} editable placeholder="27 Larchwood Road, Harborne, Birmingham" />
+              <Field label="Postcode" value={o.postcode} onChange={(v) => set('postcode', v.toUpperCase())} editable placeholder="B17 0QX" />
+            </div>
+          )}
+
+          {!editable && h.welcomeMessage && (
+            <div className="mt-8 max-w-[62ch] border-l-2 border-teal-600 pl-5">
+              <p className="text-[17px] leading-7 text-slate-800">{h.welcomeMessage}</p>
+              <p className="mt-3 text-[14px] text-slate-600">
+                {h.sellerName && <>From {h.sellerName}</>}
+                {h.handoverDate && <>{h.sellerName ? ', keys handed over ' : 'Keys handed over '}{formatDate(h.handoverDate)}</>}
+                {h.sellerContact && (
+                  <>
+                    <br />
+                    {h.sellerContact}
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Title block */}
+        <div className="min-w-0 self-start border border-slate-900">
+          <p className="border-b border-slate-900 bg-slate-900 px-4 py-2 text-[13px] font-semibold text-white">Property details</p>
+          {editable ? (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4">
+              <SelectField label="Property type" value={o.propertyType} options={PROPERTY_TYPES} onChange={(v) => set('propertyType', v)} editable />
+              <SelectField label="Tenure" value={o.tenure} options={TENURES} onChange={(v) => set('tenure', v)} editable />
+              <Field label="Year built" value={o.yearBuilt} onChange={(v) => set('yearBuilt', v)} editable placeholder="1934" />
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Bedrooms" type="number" value={String(o.bedrooms)} onChange={(v) => set('bedrooms', Math.max(0, Number(v) || 0))} editable />
+                <Field label="Bathrooms" type="number" value={String(o.bathrooms)} onChange={(v) => set('bathrooms', Math.max(0, Number(v) || 0))} editable />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <SelectField label="EPC band" value={o.epcRating} options={EPC_RATINGS} onChange={(v) => set('epcRating', v)} editable />
+                <Field label="EPC score" type="number" value={String(o.epcScore)} onChange={(v) => set('epcScore', Math.min(120, Math.max(1, Number(v) || 1)))} editable />
+              </div>
+              <Field label="EPC valid until" type="date" value={o.epcExpiry} onChange={(v) => set('epcExpiry', v)} editable />
+              <SelectField label="Council Tax band" value={o.councilTaxBand} options={COUNCIL_TAX_BANDS} onChange={(v) => set('councilTaxBand', v)} editable />
+              <Field label="Council" value={o.councilAuthority} onChange={(v) => set('councilAuthority', v)} editable />
+              {(o.tenure !== 'Freehold' || o.leaseNotes) && (
+                <Field className="col-span-2" label="Lease and management" value={o.leaseNotes} onChange={(v) => set('leaseNotes', v)} editable multiline placeholder="Years remaining, ground rent, service charge, managing agent…" />
+              )}
+            </dl>
+          ) : (
+            <dl className="divide-y divide-line">
+              <Row label="Type">{o.propertyType}</Row>
+              <Row label="Tenure">{o.tenure}</Row>
+              {o.yearBuilt && <Row label="Built">{o.yearBuilt}</Row>}
+              <Row label="Rooms">
+                {o.bedrooms} bedroom{o.bedrooms === 1 ? '' : 's'}, {o.bathrooms} bathroom{o.bathrooms === 1 ? '' : 's'}
+              </Row>
+              <Row label="Energy">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <EpcBadge rating={o.epcRating} score={o.epcScore} />
+                  {o.epcExpiry && <span className="text-[14px] text-slate-600">Certificate valid until {formatDate(o.epcExpiry)}</span>}
+                </span>
+              </Row>
+              <Row label="Council Tax">
+                Band {o.councilTaxBand}
+                {o.councilAuthority && <span className="text-slate-600">, {o.councilAuthority}</span>}
+              </Row>
+              {o.leaseNotes && <Row label="Lease">{o.leaseNotes}</Row>}
+            </dl>
+          )}
+        </div>
+      </div>
+
+      {/* Utilities */}
+      <div className="mt-10">
+        <h2 className="mb-3 text-[15px] font-semibold text-slate-900">Utilities</h2>
+        <ul className="grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+          {UTILITY_KINDS.map((kind) => {
+            const u = o.utilities[kind];
+            const setU = (key: keyof typeof u, value: string) =>
+              update((d) => {
+                d.overview.utilities[kind][key] = value;
+              });
+            return (
+              <li key={kind} className="min-w-0 border-b border-line py-4 sm:pr-6 lg:border-b-0 lg:border-r lg:px-5 lg:first:pl-0 lg:last:border-r-0">
+                <h3 className="text-[13px] text-slate-600">{UTILITY_LABELS[kind]}</h3>
                 {editable ? (
-                  <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_9rem]">
-                    <Field label="Address" value={o.address} onChange={(v) => set('address', v)} editable placeholder="House number, street, town" />
-                    <Field label="Postcode" value={o.postcode} onChange={(v) => set('postcode', v.toUpperCase())} editable mono placeholder="B17 0QX" />
+                  <div className="mt-2 grid gap-2">
+                    <Field label="Supplier" value={u.supplier} onChange={(v) => setU('supplier', v)} editable />
+                    <Field label="Meter or account reference" value={u.reference} onChange={(v) => setU('reference', v)} editable />
+                    <Field label="Notes" value={u.notes} onChange={(v) => setU('notes', v)} editable />
                   </div>
                 ) : (
                   <>
-                    <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{o.address || 'Untitled property'}</h2>
-                    <p className="font-mono text-sm text-slate-500">{o.postcode}</p>
+                    <p className="mt-0.5 text-[16px] font-semibold leading-snug text-slate-900">{u.supplier || 'Not recorded'}</p>
+                    {u.reference && <p className="mt-1 break-words text-[13px] text-slate-600">{u.reference}</p>}
+                    {u.notes && <p className="mt-2 text-[14px] leading-6 text-slate-700">{u.notes}</p>}
                   </>
                 )}
-              </div>
-            </div>
-
-            {!editable && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <Chip>{o.propertyType}</Chip>
-                <Chip>{o.tenure}</Chip>
-                <Chip>
-                  {o.bedrooms} bed · {o.bathrooms} bath
-                </Chip>
-                {o.yearBuilt && <Chip>Built {o.yearBuilt}</Chip>}
-                <EpcBadge rating={o.epcRating} score={o.epcScore} />
-                <span className="inline-flex items-center rounded-md bg-slate-900 px-2.5 py-1 text-sm font-bold text-white">Council Tax {o.councilTaxBand}</span>
-              </div>
-            )}
-
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
-              <SelectField label="Property type" value={o.propertyType} options={PROPERTY_TYPES} onChange={(v) => set('propertyType', v)} editable={editable} />
-              <SelectField label="Tenure" value={o.tenure} options={TENURES} onChange={(v) => set('tenure', v)} editable={editable} />
-              <Field label="Year built" value={o.yearBuilt} onChange={(v) => set('yearBuilt', v)} editable={editable} placeholder="1934" />
-              <Field label="Bedrooms" type="number" value={String(o.bedrooms)} onChange={(v) => set('bedrooms', Math.max(0, Number(v) || 0))} editable={editable} />
-              <Field label="Bathrooms" type="number" value={String(o.bathrooms)} onChange={(v) => set('bathrooms', Math.max(0, Number(v) || 0))} editable={editable} />
-              <SelectField
-                label="EPC rating"
-                value={o.epcRating}
-                options={EPC_RATINGS}
-                onChange={(v) => set('epcRating', v)}
-                editable={editable}
-                display={<EpcBadge rating={o.epcRating} size="sm" />}
-              />
-              <Field label="EPC score" type="number" value={String(o.epcScore)} onChange={(v) => set('epcScore', Math.min(120, Math.max(1, Number(v) || 1)))} editable={editable} />
-              <Field label="EPC valid until" type="date" value={o.epcExpiry} onChange={(v) => set('epcExpiry', v)} editable={editable} display={formatDate(o.epcExpiry)} />
-              <SelectField label="Council Tax band" value={o.councilTaxBand} options={COUNCIL_TAX_BANDS} onChange={(v) => set('councilTaxBand', v)} editable={editable} />
-              <Field className="col-span-2" label="Council" value={o.councilAuthority} onChange={(v) => set('councilAuthority', v)} editable={editable} />
-              {(o.tenure !== 'Freehold' || o.leaseNotes) && (
-                <Field
-                  className="col-span-2 sm:col-span-3"
-                  label="Lease / management notes"
-                  value={o.leaseNotes}
-                  onChange={(v) => set('leaseNotes', v)}
-                  editable={editable}
-                  multiline
-                  placeholder="Years remaining, ground rent, service charge, managing agent…"
-                />
-              )}
-            </dl>
-          </div>
-
-          <div className="bg-slate-50 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Utility suppliers</p>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {UTILITY_KINDS.map((kind) => {
-                const u = o.utilities[kind];
-                const Icon = UTILITY_ICONS[kind];
-                const setU = (key: keyof typeof u, value: string) =>
-                  update((d) => {
-                    d.overview.utilities[kind][key] = value;
-                  });
-                return (
-                  <li key={kind} className="rounded-xl border border-slate-200 bg-white p-3.5">
-                    <div className="flex items-center gap-2">
-                      <Icon className="size-4 text-teal-700" aria-hidden />
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{UTILITY_LABELS[kind]}</span>
-                    </div>
-                    {editable ? (
-                      <div className="mt-2 grid gap-2">
-                        <Field label="Supplier" value={u.supplier} onChange={(v) => setU('supplier', v)} editable />
-                        <Field label="Meter / account ref" value={u.reference} onChange={(v) => setU('reference', v)} editable mono />
-                        <Field label="Notes" value={u.notes} onChange={(v) => setU('notes', v)} editable />
-                      </div>
-                    ) : (
-                      <div className="mt-1.5">
-                        <p className="text-sm font-semibold text-slate-900">{u.supplier || '—'}</p>
-                        {u.reference && <p className="mt-0.5 font-mono text-xs text-slate-500">{u.reference}</p>}
-                        {u.notes && <p className="mt-1 text-xs leading-relaxed text-slate-600">{u.notes}</p>}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      </Card>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200">{children}</span>;
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-2.5">
+      <dt className="text-[14px] text-slate-600">{label}</dt>
+      <dd className="text-[15px] font-medium text-slate-900">{children}</dd>
+    </div>
+  );
 }

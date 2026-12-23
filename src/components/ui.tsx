@@ -12,11 +12,11 @@ export function cx(...classes: Array<string | false | null | undefined>): string
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'amber';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-slate-900 text-white hover:bg-slate-800 shadow-sm',
-  secondary: 'bg-white text-slate-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-  danger: 'text-red-700 ring-1 ring-inset ring-red-200 bg-white hover:bg-red-50',
-  amber: 'bg-amber-600 text-white hover:bg-amber-700 shadow-sm',
+  primary: 'bg-slate-900 text-white hover:bg-teal-700 active:bg-teal-800',
+  secondary: 'bg-white text-slate-900 ring-1 ring-inset ring-line-strong hover:ring-slate-900 hover:bg-slate-50',
+  ghost: 'text-slate-700 underline-offset-4 hover:text-slate-900 hover:underline',
+  danger: 'text-red-700 ring-1 ring-inset ring-red-300 bg-white hover:bg-red-50 hover:ring-red-500',
+  amber: 'bg-amber-600 text-white hover:bg-amber-700 active:bg-amber-800',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,15 +30,15 @@ export function Button({ variant = 'secondary', size = 'md', icon: Icon, classNa
     <button
       type={type}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 disabled:pointer-events-none',
-        size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-10 px-3.5 text-sm',
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] font-medium transition-[background-color,color,box-shadow] duration-150',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:pointer-events-none disabled:opacity-45',
+        size === 'sm' ? 'min-h-9 px-3 text-[13px]' : 'min-h-11 px-4 text-[15px]',
         BUTTON_VARIANTS[variant],
         className,
       )}
       {...rest}
     >
-      {Icon && <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} aria-hidden />}
+      {Icon && <Icon className={size === 'sm' ? 'size-4' : 'size-[18px]'} strokeWidth={1.75} aria-hidden />}
       {children}
     </button>
   );
@@ -47,8 +47,10 @@ export function Button({ variant = 'secondary', size = 'md', icon: Icon, classNa
 /* ─── Form fields (render as text in read-only mode) ─────────────────── */
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 ' +
-  'focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20';
+  'w-full rounded-[3px] border border-line-strong bg-white px-3 py-2 text-[15px] text-slate-900 placeholder:text-slate-500 ' +
+  'transition-[border-color,box-shadow] duration-150 hover:border-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20';
+
+const LABEL_CLASS = 'block text-[13px] leading-5 text-slate-600';
 
 interface FieldProps {
   label: string;
@@ -69,33 +71,30 @@ export function Field({ label, value, onChange, editable, type = 'text', multili
   if (!editable) {
     return (
       <div className={cx('min-w-0', className)}>
-        <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</dt>
-        <dd className={cx('mt-0.5 text-sm text-slate-900 whitespace-pre-line break-words', mono && 'font-mono text-[13px]', !value && 'text-slate-400')}>
-          {value ? (display ?? value) : '—'}
+        <dt className={LABEL_CLASS}>{label}</dt>
+        <dd className={cx('mt-0.5 text-[15px] leading-6 text-slate-900 whitespace-pre-line break-words', mono && 'tracking-tight', !value && 'text-slate-500')}>
+          {value ? (display ?? value) : 'Not recorded'}
         </dd>
       </div>
     );
   }
+  const name = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   return (
     <div className={cx('min-w-0', className)}>
-      <label htmlFor={id} className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-slate-500">
+      <label htmlFor={id} className={cx(LABEL_CLASS, 'mb-1')}>
         {label}
       </label>
       {multiline ? (
-        <textarea
-          id={id}
-          rows={3}
-          className={cx(INPUT_CLASS, 'resize-y', mono && 'font-mono')}
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => onChange?.(e.target.value)}
-        />
+        <textarea id={id} name={name} rows={3} className={cx(INPUT_CLASS, 'resize-y leading-6')} value={value} placeholder={placeholder} onChange={(e) => onChange?.(e.target.value)} />
       ) : (
         <input
           id={id}
+          name={name}
           type={type}
+          autoComplete="off"
+          spellCheck={type === 'text' ? undefined : false}
           inputMode={type === 'number' ? 'decimal' : undefined}
-          className={cx(INPUT_CLASS, mono && 'font-mono')}
+          className={INPUT_CLASS}
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange?.(e.target.value)}
@@ -120,17 +119,17 @@ export function SelectField<T extends string>({ label, value, options, onChange,
   if (!editable) {
     return (
       <div className={cx('min-w-0', className)}>
-        <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</dt>
-        <dd className="mt-0.5 text-sm text-slate-900">{display ?? value}</dd>
+        <dt className={LABEL_CLASS}>{label}</dt>
+        <dd className="mt-0.5 text-[15px] leading-6 text-slate-900">{display ?? value}</dd>
       </div>
     );
   }
   return (
     <div className={cx('min-w-0', className)}>
-      <label htmlFor={id} className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-slate-500">
+      <label htmlFor={id} className={cx(LABEL_CLASS, 'mb-1')}>
         {label}
       </label>
-      <select id={id} className={INPUT_CLASS} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <select id={id} className={cx(INPUT_CLASS, 'cursor-pointer')} value={value} onChange={(e) => onChange(e.target.value as T)}>
         {options.map((o) => (
           <option key={o} value={o}>
             {o}
@@ -141,68 +140,62 @@ export function SelectField<T extends string>({ label, value, options, onChange,
   );
 }
 
-/* ─── Badges ──────────────────────────────────────────────────────────── */
+/* ─── Status marks ────────────────────────────────────────────────────── */
 
 const DUE_META: Record<DueStatus, { label: string; className: string; icon: LucideIcon }> = {
-  valid: { label: 'Valid', className: 'bg-teal-50 text-teal-800 ring-teal-600/25', icon: CheckCircle2 },
-  'due-soon': { label: 'Due Soon', className: 'bg-amber-50 text-amber-800 ring-amber-600/30', icon: Clock },
-  'action-needed': { label: 'Action Needed', className: 'bg-red-50 text-red-700 ring-red-600/25', icon: AlertTriangle },
+  valid: { label: 'Valid', className: 'text-teal-700', icon: CheckCircle2 },
+  'due-soon': { label: 'Due soon', className: 'text-amber-800', icon: Clock },
+  'action-needed': { label: 'Action needed', className: 'text-red-700', icon: AlertTriangle },
 };
 
+/** Icon + word, so status never relies on colour alone. */
 export function StatusBadge({ status }: { status: DueStatus }) {
   const meta = DUE_META[status];
   const Icon = meta.icon;
   return (
-    <span className={cx('status-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset whitespace-nowrap', meta.className)}>
-      <Icon className="size-3.5" aria-hidden />
+    <span className={cx('status-badge inline-flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap', meta.className)}>
+      <Icon className="size-4" strokeWidth={2} aria-hidden />
       {meta.label}
     </span>
   );
 }
 
 const WARRANTY_META: Record<WarrantyStatus, { label: string; className: string }> = {
-  active: { label: 'Under warranty', className: 'bg-teal-50 text-teal-800 ring-teal-600/25' },
-  expiring: { label: 'Warranty expiring', className: 'bg-amber-50 text-amber-800 ring-amber-600/30' },
-  expired: { label: 'Out of warranty', className: 'bg-slate-100 text-slate-600 ring-slate-400/30' },
-  none: { label: 'No warranty info', className: 'bg-slate-50 text-slate-500 ring-slate-300/40' },
+  active: { label: 'Under warranty', className: 'text-teal-700' },
+  expiring: { label: 'Warranty ending soon', className: 'text-amber-800' },
+  expired: { label: 'Out of warranty', className: 'text-slate-500' },
+  none: { label: 'No warranty recorded', className: 'text-slate-500' },
 };
 
 export function WarrantyBadge({ status }: { status: WarrantyStatus }) {
   const meta = WARRANTY_META[status];
-  return (
-    <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset whitespace-nowrap', meta.className)}>
-      {meta.label}
-    </span>
-  );
+  return <span className={cx('text-[13px] font-medium whitespace-nowrap', meta.className)}>{meta.label}</span>;
 }
 
+/** The EPC band in its official colour, like the bar on a real certificate. */
 export function EpcBadge({ rating, score, size = 'md' }: { rating: EpcRating; score?: number; size?: 'sm' | 'md' }) {
   const dark = rating === 'A' || rating === 'B' || rating === 'G';
   return (
     <span
-      className={cx('epc-badge inline-flex items-center gap-1.5 rounded-md font-bold', size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2.5 py-1 text-sm')}
-      style={{ backgroundColor: EPC_COLOURS[rating], color: dark ? '#FFFFFF' : '#0F172A' }}
+      className={cx('epc-badge inline-flex items-center gap-1.5 font-bold', size === 'sm' ? 'px-1.5 py-px text-[13px]' : 'py-0.5 pl-2 pr-3 text-[15px]')}
+      style={{ backgroundColor: EPC_COLOURS[rating], color: dark ? '#FFFFFF' : '#0F172A', clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)' }}
     >
-      EPC {rating}
-      {score ? <span className="font-mono font-medium opacity-80">{score}</span> : null}
+      {rating}
+      {score ? <span className="font-medium opacity-85">{score}</span> : null}
     </span>
   );
 }
 
 /* ─── Layout helpers ──────────────────────────────────────────────────── */
 
-export function SectionHeader({ icon: Icon, eyebrow, title, subtitle, actions }: { icon: LucideIcon; eyebrow?: string; title: string; subtitle?: string; actions?: ReactNode }) {
+export function SectionHeader({ id, title, subtitle, actions }: { id?: string; title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-teal-300">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <div>
-          {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">{eyebrow}</p>}
-          <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
-        </div>
+    <div className="mb-6 flex flex-col gap-4 border-t-2 border-slate-900 pt-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="max-w-2xl">
+        <h2 id={id} className="type-wide text-[22px] font-semibold leading-tight text-slate-900 sm:text-[26px]">
+          {title}
+        </h2>
+        {subtitle && <p className="mt-1.5 text-[15px] leading-6 text-slate-600">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -210,15 +203,15 @@ export function SectionHeader({ icon: Icon, eyebrow, title, subtitle, actions }:
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('rounded-xl border border-slate-200 bg-white', className)}>{children}</div>;
+  return <div className={cx('rounded-[3px] border border-line bg-white', className)}>{children}</div>;
 }
 
 export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-      <Icon className="mx-auto size-6 text-slate-400" aria-hidden />
-      <p className="mt-2 text-sm font-medium text-slate-700">{title}</p>
-      {children && <div className="mt-1 text-sm text-slate-500">{children}</div>}
+    <div className="border border-dashed border-line-strong px-4 py-8 text-center">
+      <Icon className="mx-auto size-6 text-slate-400" strokeWidth={1.5} aria-hidden />
+      <p className="mt-2 text-[15px] font-medium text-slate-800">{title}</p>
+      {children && <div className="mt-1 text-sm text-slate-600">{children}</div>}
     </div>
   );
 }

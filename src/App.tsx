@@ -62,6 +62,7 @@ export default function App() {
   const openPin = (pin: UtilityPin) => {
     setActiveFloorId(pin.floorId);
     setSelected({ kind: 'pin', id: pin.id });
+    document.getElementById('walk')?.scrollIntoView({ block: 'start' });
   };
 
   const openRoom = (roomId: string) => {
@@ -119,7 +120,7 @@ export default function App() {
 
   const handleExport = () => {
     const name = exportProperty(property);
-    notify('ok', `Handover pack downloaded: ${name}`);
+    notify('ok', `Downloaded ${name}`);
   };
 
   const handleImport = async (file: File) => {
@@ -168,15 +169,15 @@ export default function App() {
         <Header mode={mode} onModeChange={changeMode} savedAt={savedAt} saveFailed={saveFailed} />
 
         {!editable && (
-          <div className="border-b border-teal-100 bg-teal-50">
-            <p className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-xs text-teal-900 sm:px-6 sm:text-sm">
-              <Eye className="size-4 shrink-0" aria-hidden />
-              Buyer Handover View — read-only. Switch to <strong className="font-semibold">Seller / Edit Mode</strong> to make changes.
+          <div className="border-b border-line bg-slate-50">
+            <p className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-[13px] text-slate-700 sm:px-6">
+              <Eye className="size-4 shrink-0 text-teal-700" strokeWidth={1.75} aria-hidden />
+              You are viewing the handover copy. Switch to Seller / Edit Mode to make changes.
             </p>
           </div>
         )}
 
-        <main className="mx-auto max-w-7xl space-y-10 px-4 py-6 pb-24 sm:space-y-14 sm:px-6 sm:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-7xl space-y-16 px-4 pb-24 pt-8 outline-none sm:space-y-24 sm:px-6 sm:pt-12">
           <PropertyOverview property={property} editable={editable} update={update} />
           <EmergencyPanel property={property} onOpenPin={openPin} />
           <FloorPlanSection
@@ -204,9 +205,9 @@ export default function App() {
           />
         </main>
 
-        <footer className="border-t border-slate-200 bg-slate-50">
-          <div className="mx-auto max-w-7xl px-4 py-6 text-xs text-slate-500 sm:px-6">
-            HomePass stores everything in this browser — nothing is uploaded. Information is supplied by the owner; always use a qualified, registered professional for gas and electrical work.
+        <footer className="border-t border-slate-900">
+          <div className="mx-auto max-w-7xl px-4 py-6 text-[13px] leading-5 text-slate-600 sm:px-6">
+            HomePass keeps everything in this browser and uploads nothing. The details are supplied by the owner. Use a Gas Safe registered engineer for gas work and a registered electrician for electrics.
           </div>
         </footer>
 
@@ -215,7 +216,7 @@ export default function App() {
 
         {toast && (
           <div className="fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4" role="status" aria-live="polite">
-            <div className={cx('toast flex max-w-md items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl', toast.tone === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
+            <div className={cx('toast flex max-w-md items-center gap-2.5 rounded-[4px] px-4 py-3 text-[14px] font-medium text-white shadow-lg', toast.tone === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
               {toast.tone === 'ok' ? <CheckCircle2 className="size-4 shrink-0 text-teal-300" aria-hidden /> : <TriangleAlert className="size-4 shrink-0" aria-hidden />}
               <span className="min-w-0 break-words">{toast.text}</span>
               <button type="button" onClick={() => setToast(null)} className="ml-1 rounded p-0.5 text-white/70 hover:text-white" aria-label="Dismiss">

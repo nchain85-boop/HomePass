@@ -411,7 +411,7 @@ export function createSampleProperty(): Property {
   const compliance: ComplianceItem[] = [
     {
       id: 'cmp_gas',
-      title: 'Gas Safety Check & Boiler Service',
+      title: 'Gas safety check and boiler service',
       category: 'Gas',
       lastCompleted: addDays(t, -381),
       nextDue: addDays(t, -16),
@@ -422,7 +422,7 @@ export function createSampleProperty(): Property {
     },
     {
       id: 'cmp_roof',
-      title: 'Roof & Gutter Inspection',
+      title: 'Roof and gutter inspection',
       category: 'Roof & Gutters',
       lastCompleted: addDays(t, -335),
       nextDue: addDays(t, 30),
@@ -433,7 +433,7 @@ export function createSampleProperty(): Property {
     },
     {
       id: 'cmp_alarms',
-      title: 'Smoke, Heat & CO Alarm Test',
+      title: 'Smoke, heat and CO alarm test',
       category: 'Fire Safety',
       lastCompleted: addDays(t, -78),
       nextDue: addDays(t, 12),
@@ -444,7 +444,7 @@ export function createSampleProperty(): Property {
     },
     {
       id: 'cmp_chimney',
-      title: 'Chimney Sweep (wood-burner)',
+      title: 'Chimney sweep (wood-burner)',
       category: 'Fire Safety',
       lastCompleted: addDays(t, -200),
       nextDue: addDays(t, 165),
@@ -455,7 +455,7 @@ export function createSampleProperty(): Property {
     },
     {
       id: 'cmp_eicr',
-      title: 'EICR — Electrical Installation Condition Report',
+      title: 'Electrical installation condition report (EICR)',
       category: 'Electrical',
       lastCompleted: '2022-02-10',
       nextDue: '2032-02-10',
@@ -466,7 +466,7 @@ export function createSampleProperty(): Property {
     },
     {
       id: 'cmp_fensa',
-      title: 'FENSA Window & Door Certificate',
+      title: 'FENSA window and door certificate',
       category: 'Windows',
       lastCompleted: '2020-06-15',
       nextDue: '',

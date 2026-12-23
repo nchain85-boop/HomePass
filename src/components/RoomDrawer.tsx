@@ -47,11 +47,11 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
     <Drawer
       open
       onClose={onClose}
-      accent={<span className="mt-1 size-9 shrink-0 rounded-lg ring-1 ring-slate-900/15" style={{ backgroundColor: room.finishes.walls.colour ? room.finishes.walls.hex : '#F8FAFC' }} aria-hidden />}
-      title={editable ? <input className="w-full rounded-md border border-slate-300 px-2 py-1 text-lg font-semibold focus:border-teal-600 focus:outline-none" value={room.name} onChange={(e) => mutate((r) => (r.name = e.target.value))} aria-label="Room name" /> : room.name}
+      accent={<span className="mt-1 size-9 shrink-0 rounded-[3px] ring-1 ring-slate-900/15" style={{ backgroundColor: room.finishes.walls.colour ? room.finishes.walls.hex : '#F8FAFC' }} aria-hidden />}
+      title={editable ? <input className="w-full rounded-md border border-line-strong px-2 py-1 text-lg font-semibold focus:border-teal-600 focus:outline-none" value={room.name} onChange={(e) => mutate((r) => (r.name = e.target.value))} aria-label="Room name" /> : room.name}
       subtitle={
         <span>
-          {floor?.name} · <span className="font-mono text-teal-700">{room.w.toFixed(1)} × {room.h.toFixed(1)} m</span> · <span className="font-mono">{(room.w * room.h).toFixed(1)} m²</span>
+          {floor?.name}, {room.w.toFixed(1)} × {room.h.toFixed(1)} m ({(room.w * room.h).toFixed(1)} m²)
         </span>
       }
       footer={
@@ -67,7 +67,7 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
         ) : undefined
       }
     >
-      <div className="sticky top-0 z-10 flex gap-1 border-b border-slate-200 bg-white px-3 pt-2">
+      <div className="sticky top-0 z-10 flex gap-1 border-b border-line bg-white px-3 pt-2">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -80,7 +80,7 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
           >
             <t.icon className="size-4 shrink-0" aria-hidden />
             <span className="truncate">{t.label}</span>
-            {t.count !== undefined && <span className="rounded-full bg-slate-100 px-1.5 font-mono text-[10px] text-slate-600">{t.count}</span>}
+            {t.count !== undefined && <span className="text-[13px] font-normal text-slate-500">{t.count}</span>}
           </button>
         ))}
       </div>
@@ -109,7 +109,7 @@ function FinishesTab({ room, editable, mutate }: { room: Room; editable: boolean
   return (
     <div className="space-y-4">
       <div>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-teal-700">Paint</h4>
+        <h4 className="mb-2 text-[15px] font-semibold text-slate-900">Paint</h4>
         <div className="space-y-3">
           {SURFACES.map(({ key, label }) => (
             <PaintCard
@@ -152,33 +152,33 @@ function FinishesTab({ room, editable, mutate }: { room: Room; editable: boolean
 function PaintCard({ label, spec, editable, onChange }: { label: string; spec: PaintSpec; editable: boolean; onChange: (field: keyof PaintSpec, value: string) => void }) {
   if (!editable) {
     return (
-      <div className="flex items-stretch overflow-hidden rounded-xl border border-slate-200">
-        <div className="w-16 shrink-0 border-r border-slate-200" style={{ backgroundColor: spec.colour ? spec.hex : '#F8FAFC' }} aria-hidden />
+      <div className="flex items-stretch overflow-hidden rounded-[3px] border border-line">
+        <div className="w-16 shrink-0 border-r border-line" style={{ backgroundColor: spec.colour ? spec.hex : '#F8FAFC' }} aria-hidden />
         <div className="min-w-0 flex-1 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="text-[13px] text-slate-600">{label}</p>
           {spec.colour ? (
             <>
               <p className="mt-0.5 text-sm font-semibold text-slate-900">{spec.colour}</p>
               <p className="text-xs text-slate-600">
                 {spec.brand}
-                {spec.code && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{spec.code}</span>}
+                {spec.code && <span className="ml-1.5 ml-1 text-slate-600">{spec.code}</span>}
               </p>
               {spec.finish && <p className="mt-1 text-xs text-slate-500">{spec.finish}</p>}
             </>
           ) : (
-            <p className="mt-0.5 text-sm text-slate-400">Not recorded</p>
+            <p className="mt-0.5 text-sm text-slate-500">Not recorded</p>
           )}
         </div>
       </div>
     );
   }
   return (
-    <div className="rounded-xl border border-slate-200 p-3">
+    <div className="rounded-[3px] border border-line p-3">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+        <p className="text-[13px] text-slate-600">{label}</p>
         <label className="flex items-center gap-2 text-[11px] text-slate-500">
           Swatch
-          <input type="color" value={spec.hex || '#FFFFFF'} onChange={(e) => onChange('hex', e.target.value.toUpperCase())} className="h-7 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5" />
+          <input type="color" value={spec.hex || '#FFFFFF'} onChange={(e) => onChange('hex', e.target.value.toUpperCase())} className="h-7 w-10 cursor-pointer rounded border border-line-strong bg-white p-0.5" />
         </label>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -193,8 +193,8 @@ function PaintCard({ label, spec, editable, onChange }: { label: string; spec: P
 
 function SpecCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 p-4">
-      <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-teal-700">{title}</h4>
+    <div className="rounded-[3px] border border-line p-4">
+      <h4 className="mb-3 text-[15px] font-semibold text-slate-900">{title}</h4>
       <dl className="space-y-3">{children}</dl>
     </div>
   );
@@ -217,19 +217,19 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
     <div className="space-y-3">
       {editable && (
         <Button icon={Plus} onClick={add} className="w-full">
-          Add appliance or fixture
+          Add appliance
         </Button>
       )}
       {room.appliances.length === 0 && (
         <EmptyState icon={Refrigerator} title="No appliances recorded">
-          {editable ? 'Add boilers, ovens, alarms, shower valves…' : 'Nothing has been logged for this room.'}
+          {editable ? 'Add the boiler, oven, alarms or shower valve.' : 'Nothing has been logged for this room.'}
         </EmptyState>
       )}
       {room.appliances.map((a) => {
         const ws = warrantyStatus(a.warrantyExpiry);
         if (!editable) {
           return (
-            <article key={a.id} className="rounded-xl border border-slate-200 p-4">
+            <article key={a.id} className="rounded-[3px] border border-line p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-semibold text-slate-900">{a.name}</h4>
@@ -244,7 +244,7 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
                 <Field label="Installed" value={a.installDate} editable={false} display={formatDate(a.installDate)} />
                 <Field label="Warranty until" value={a.warrantyExpiry} editable={false} display={formatDate(a.warrantyExpiry)} />
               </dl>
-              {a.notes && <p className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600">{a.notes}</p>}
+              {a.notes && <p className="mt-3 rounded-[3px] bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600">{a.notes}</p>}
               {a.manualUrl && (
                 <a href={a.manualUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline">
                   <BookOpen className="size-3.5" aria-hidden /> Manual & support <ExternalLink className="size-3" aria-hidden />
@@ -254,11 +254,11 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
           );
         }
         return (
-          <article key={a.id} className="space-y-2.5 rounded-xl border border-slate-200 p-3.5">
+          <article key={a.id} className="space-y-2.5 rounded-[3px] border border-line p-3.5">
             <div className="flex items-center gap-2">
-              <input className="flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={a.name} onChange={(e) => set(a.id, 'name', e.target.value)} aria-label="Appliance name" />
+              <input className="flex-1 rounded-md border border-line-strong px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={a.name} onChange={(e) => set(a.id, 'name', e.target.value)} aria-label="Appliance name" />
               <WarrantyBadge status={ws} />
-              <button type="button" className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.appliances = r.appliances.filter((x) => x.id !== a.id)))} aria-label={`Remove ${a.name}`}>
+              <button type="button" className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.appliances = r.appliances.filter((x) => x.id !== a.id)))} aria-label={`Remove ${a.name}`}>
                 <Trash2 className="size-4" aria-hidden />
               </button>
             </div>
@@ -304,10 +304,10 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-inset ring-slate-200">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-[3px] bg-slate-50 px-4 py-3 ring-1 ring-inset ring-line">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Recorded spend</p>
-          <p className="font-mono text-lg font-semibold text-slate-900">{formatCurrency(total)}</p>
+          <p className="text-[13px] text-slate-600">Recorded spend</p>
+          <p className="text-[20px] font-semibold text-slate-900">{formatCurrency(total)}</p>
         </div>
         {editable && (
           <Button icon={Plus} size="sm" onClick={add}>
@@ -322,15 +322,15 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
         </EmptyState>
       )}
 
-      <ol className="relative space-y-4 border-l-2 border-slate-200 pl-5">
+      <ol className="relative space-y-4 border-l-2 border-line pl-5">
         {records.map((w) => (
           <li key={w.id} className="relative">
             <span className="absolute -left-[27px] top-1.5 size-3 rounded-full bg-white ring-[3px] ring-teal-600" aria-hidden />
             {editable ? (
-              <div className="space-y-2 rounded-xl border border-slate-200 p-3.5">
+              <div className="space-y-2 rounded-[3px] border border-line p-3.5">
                 <div className="flex items-center gap-2">
-                  <input className="flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={w.title} onChange={(e) => set(w.id, 'title', e.target.value)} aria-label="Work title" />
-                  <button type="button" className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.history = r.history.filter((x) => x.id !== w.id)))} aria-label="Remove record">
+                  <input className="flex-1 rounded-md border border-line-strong px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={w.title} onChange={(e) => set(w.id, 'title', e.target.value)} aria-label="Work title" />
+                  <button type="button" className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.history = r.history.filter((x) => x.id !== w.id)))} aria-label="Remove record">
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </div>
@@ -353,9 +353,9 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
             ) : (
               <article>
                 <div className="flex flex-wrap items-center gap-2">
-                  <time className="font-mono text-xs text-slate-500">{formatDate(w.date)}</time>
+                  <time className="text-xs text-slate-500">{formatDate(w.date)}</time>
                   <span className={cx('rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset', KIND_STYLES[w.kind])}>{w.kind}</span>
-                  {w.cost !== null && <span className="ml-auto font-mono text-sm font-semibold text-slate-900">{formatCurrency(w.cost)}</span>}
+                  {w.cost !== null && <span className="ml-auto text-sm font-semibold text-slate-900">{formatCurrency(w.cost)}</span>}
                 </div>
                 <h4 className="mt-1 text-sm font-semibold text-slate-900">{w.title}</h4>
                 {w.details && <p className="mt-1 text-sm leading-relaxed text-slate-600">{w.details}</p>}
@@ -363,7 +363,7 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
                     <span className="font-medium">{w.contractor}</span>
                     {w.contractorPhone && (
-                      <a href={`tel:${w.contractorPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 font-mono text-teal-700 hover:underline">
+                      <a href={`tel:${w.contractorPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
                         <Phone className="size-3" aria-hidden /> {w.contractorPhone}
                       </a>
                     )}

@@ -134,7 +134,7 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
       <rect x={0} y={0} width={W} height={H} fill={`url(#${patternId})`} stroke="#94A3B8" strokeWidth={1} />
 
       {/* Rulers */}
-      <g fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize={11} fill="#64748B">
+      <g fontSize={11} fill="#64748B">
         {ticks(floor.width).map((i) => (
           <g key={`tx${i}`}>
             <line x1={i * SCALE} y1={-6} x2={i * SCALE} y2={0} stroke="#94A3B8" />
@@ -155,7 +155,7 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
             )}
           </g>
         ))}
-        <text x={W} y={-12} textAnchor="end" fill="#0D9488" fontWeight={600}>
+        <text x={W + 12} y={-12} textAnchor="start" fill="#0e766d" fontWeight={600}>
           m
         </text>
       </g>
@@ -169,7 +169,8 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
         const name = r.name.length > maxChars ? `${r.name.slice(0, maxChars - 1)}…` : r.name;
         const items = r.appliances.length;
         const records = r.history.length;
-        const showMeta = w >= 80 && h >= 70;
+        const showMeta = w >= 120 && h >= 80;
+        const showDims = !showMeta && w >= 70 && h >= 60;
         const swatch = r.finishes.walls.colour ? r.finishes.walls.hex : null;
         return (
           <g
@@ -189,23 +190,28 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
               height={h}
               fill={exterior ? '#ECFDF5' : '#FFFFFF'}
               fillOpacity={exterior ? 0.85 : 1}
-              stroke={isSel ? '#0D9488' : '#0F172A'}
-              strokeWidth={isSel ? 4 : exterior ? 1.5 : 3}
+              stroke={isSel ? '#0e766d' : '#0F172A'}
+              strokeWidth={isSel ? 5 : exterior ? 1.5 : 4.5}
               strokeDasharray={exterior && !isSel ? '8 5' : undefined}
               className="room-rect"
             />
-            {isSel && <rect x={-5} y={-5} width={w + 10} height={h + 10} fill="none" stroke="#0D9488" strokeOpacity={0.3} strokeWidth={2} />}
+            {isSel && <rect x={-5} y={-5} width={w + 10} height={h + 10} fill="none" stroke="#0e766d" strokeOpacity={0.3} strokeWidth={2} />}
             {swatch && <circle cx={14} cy={14} r={6} fill={swatch} stroke="#0F172A" strokeOpacity={0.35} strokeWidth={1} />}
             <text x={w / 2} y={h / 2 + (showMeta ? -10 : 5)} textAnchor="middle" fontSize={15} fontWeight={600} fill="#0F172A" style={{ pointerEvents: 'none' }}>
               {name}
             </text>
+            {showDims && (
+              <text x={w / 2} y={h / 2 + 24} textAnchor="middle" fontSize={11.5} fill="#0e766d" style={{ pointerEvents: 'none' }}>
+                {r.w.toFixed(1)} × {r.h.toFixed(1)} m
+              </text>
+            )}
             {showMeta && (
               <>
-                <text x={w / 2} y={h / 2 + 9} textAnchor="middle" fontSize={11.5} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0D9488" style={{ pointerEvents: 'none' }}>
+                <text x={w / 2} y={h / 2 + 9} textAnchor="middle" fontSize={11.5} fill="#0e766d" style={{ pointerEvents: 'none' }}>
                   {r.w.toFixed(1)} × {r.h.toFixed(1)} m
                 </text>
                 <text x={w / 2} y={h / 2 + 26} textAnchor="middle" fontSize={11} fill="#64748B" style={{ pointerEvents: 'none' }}>
-                  {items} item{items === 1 ? '' : 's'} · {records} record{records === 1 ? '' : 's'}
+                  {items === 0 && records === 0 ? 'Nothing logged' : `${items} appliance${items === 1 ? '' : 's'}, ${records} job${records === 1 ? '' : 's'}`}
                 </text>
               </>
             )}
@@ -217,7 +223,7 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
                 aria-hidden
               >
                 <rect width={22} height={22} x={-2} y={-2} fill="transparent" />
-                <rect width={16} height={16} rx={3} fill="#0D9488" />
+                <rect width={16} height={16} rx={1} fill="#0e766d" />
                 <path d="M4 12 L12 4 M8 12 L12 8" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" />
               </g>
             )}
