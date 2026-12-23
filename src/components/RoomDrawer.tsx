@@ -1,4 +1,3 @@
-import { BookOpen, ExternalLink, History, Paintbrush, Phone, Plus, Refrigerator, Trash2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { WORK_KINDS } from '../lib/constants';
@@ -37,10 +36,10 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
     onClose();
   };
 
-  const tabs: { id: Tab; label: string; icon: typeof Paintbrush; count?: number }[] = [
-    { id: 'finishes', label: 'Finishes', icon: Paintbrush },
-    { id: 'appliances', label: 'Appliances', icon: Refrigerator, count: room.appliances.length },
-    { id: 'history', label: 'History', icon: History, count: room.history.length },
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: 'finishes', label: 'Finishes' },
+    { id: 'appliances', label: 'Appliances', count: room.appliances.length },
+    { id: 'history', label: 'Work history', count: room.history.length },
   ];
 
   return (
@@ -57,7 +56,7 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
       footer={
         editable ? (
           <div className="flex justify-between gap-2">
-            <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>
+            <Button variant="danger" size="sm" onClick={remove}>
               Delete room
             </Button>
             <Button variant="primary" size="sm" onClick={onClose}>
@@ -78,7 +77,6 @@ export function RoomDrawer({ room, property, editable, update, onClose }: Props)
               tab === t.id ? 'border-teal-600 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800',
             )}
           >
-            <t.icon className="size-4 shrink-0" aria-hidden />
             <span className="truncate">{t.label}</span>
             {t.count !== undefined && <span className="text-[13px] font-normal text-slate-500">{t.count}</span>}
           </button>
@@ -216,12 +214,12 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
   return (
     <div className="space-y-3">
       {editable && (
-        <Button icon={Plus} onClick={add} className="w-full">
+        <Button onClick={add} className="w-full">
           Add appliance
         </Button>
       )}
       {room.appliances.length === 0 && (
-        <EmptyState icon={Refrigerator} title="No appliances recorded">
+        <EmptyState title="No appliances recorded">
           {editable ? 'Add the boiler, oven, alarms or shower valve.' : 'Nothing has been logged for this room.'}
         </EmptyState>
       )}
@@ -246,8 +244,8 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
               </dl>
               {a.notes && <p className="mt-3 rounded-[3px] bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600">{a.notes}</p>}
               {a.manualUrl && (
-                <a href={a.manualUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline">
-                  <BookOpen className="size-3.5" aria-hidden /> Manual & support <ExternalLink className="size-3" aria-hidden />
+                <a href={a.manualUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-[14px] font-medium text-teal-700 underline underline-offset-4">
+                  Manual and support<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               )}
             </article>
@@ -258,8 +256,8 @@ function AppliancesTab({ room, editable, mutate }: { room: Room; editable: boole
             <div className="flex items-center gap-2">
               <input className="flex-1 rounded-md border border-line-strong px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={a.name} onChange={(e) => set(a.id, 'name', e.target.value)} aria-label="Appliance name" />
               <WarrantyBadge status={ws} />
-              <button type="button" className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.appliances = r.appliances.filter((x) => x.id !== a.id)))} aria-label={`Remove ${a.name}`}>
-                <Trash2 className="size-4" aria-hidden />
+              <button type="button" className="min-h-9 shrink-0 cursor-pointer px-1 text-[13px] text-red-700 underline underline-offset-4 hover:text-red-800" onClick={() => mutate((r) => (r.appliances = r.appliances.filter((x) => x.id !== a.id)))} aria-label={`Remove ${a.name}`}>
+                Remove
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -310,14 +308,14 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
           <p className="text-[20px] font-semibold text-slate-900">{formatCurrency(total)}</p>
         </div>
         {editable && (
-          <Button icon={Plus} size="sm" onClick={add}>
+          <Button size="sm" onClick={add}>
             Add record
           </Button>
         )}
       </div>
 
       {records.length === 0 && (
-        <EmptyState icon={Wrench} title="No work recorded">
+        <EmptyState title="No work recorded">
           Repairs, renovations and certificates for this room appear here.
         </EmptyState>
       )}
@@ -330,8 +328,8 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
               <div className="space-y-2 rounded-[3px] border border-line p-3.5">
                 <div className="flex items-center gap-2">
                   <input className="flex-1 rounded-md border border-line-strong px-2 py-1.5 text-sm font-semibold focus:border-teal-600 focus:outline-none" value={w.title} onChange={(e) => set(w.id, 'title', e.target.value)} aria-label="Work title" />
-                  <button type="button" className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" onClick={() => mutate((r) => (r.history = r.history.filter((x) => x.id !== w.id)))} aria-label="Remove record">
-                    <Trash2 className="size-4" aria-hidden />
+                  <button type="button" className="min-h-9 shrink-0 cursor-pointer px-1 text-[13px] text-red-700 underline underline-offset-4 hover:text-red-800" onClick={() => mutate((r) => (r.history = r.history.filter((x) => x.id !== w.id)))} aria-label="Remove record">
+                    Remove
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -364,7 +362,7 @@ function HistoryTab({ room, editable, mutate }: { room: Room; editable: boolean;
                     <span className="font-medium">{w.contractor}</span>
                     {w.contractorPhone && (
                       <a href={`tel:${w.contractorPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 text-teal-700 hover:underline">
-                        <Phone className="size-3" aria-hidden /> {w.contractorPhone}
+                        {w.contractorPhone}
                       </a>
                     )}
                   </p>

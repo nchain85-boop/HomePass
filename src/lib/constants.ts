@@ -1,13 +1,3 @@
-import {
-  Droplets,
-  Flame,
-  Gauge,
-  MapPin,
-  PlugZap,
-  Siren,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
 import type {
   ComplianceCategory,
   CouncilTaxBand,
@@ -71,7 +61,8 @@ export const COMPLIANCE_CATEGORIES: ComplianceCategory[] = [
 export interface PinMeta {
   label: string;
   short: string;
-  icon: LucideIcon;
+  /** Letter tag used on services drawings; empty when a graphic symbol is drawn instead. */
+  code: string;
   /** Amber = isolate in an emergency; teal = utility reference point. */
   tone: 'amber' | 'teal';
   color: string;
@@ -79,13 +70,13 @@ export interface PinMeta {
 }
 
 export const PIN_META: Record<PinType, PinMeta> = {
-  stopcock: { label: 'Water stopcock', short: 'Stopcock', icon: Droplets, tone: 'amber', color: '#D97706', priority: 1 },
-  'consumer-unit': { label: 'Consumer unit (fuse box)', short: 'Fuse box', icon: Zap, tone: 'amber', color: '#D97706', priority: 2 },
-  'gas-meter': { label: 'Gas meter and shut-off', short: 'Gas meter', icon: Gauge, tone: 'amber', color: '#D97706', priority: 3 },
-  boiler: { label: 'Boiler', short: 'Boiler', icon: Flame, tone: 'teal', color: '#0D9488', priority: 4 },
-  'electric-meter': { label: 'Electricity meter', short: 'Elec. meter', icon: PlugZap, tone: 'teal', color: '#0D9488', priority: 5 },
-  'alarm-panel': { label: 'Alarm panel', short: 'Alarm', icon: Siren, tone: 'teal', color: '#0D9488', priority: 6 },
-  other: { label: 'Other utility point', short: 'Other', icon: MapPin, tone: 'teal', color: '#0D9488', priority: 7 },
+  stopcock: { label: 'Water stopcock', short: 'Stopcock', code: '', tone: 'amber', color: '#D97706', priority: 1 },
+  'consumer-unit': { label: 'Consumer unit (fuse box)', short: 'Fuse box', code: 'CU', tone: 'amber', color: '#D97706', priority: 2 },
+  'gas-meter': { label: 'Gas meter and shut-off', short: 'Gas meter', code: 'GM', tone: 'amber', color: '#D97706', priority: 3 },
+  boiler: { label: 'Boiler', short: 'Boiler', code: 'B', tone: 'teal', color: '#0D9488', priority: 4 },
+  'electric-meter': { label: 'Electricity meter', short: 'Elec. meter', code: 'EM', tone: 'teal', color: '#0D9488', priority: 5 },
+  'alarm-panel': { label: 'Alarm panel', short: 'Alarm', code: 'AP', tone: 'teal', color: '#0D9488', priority: 6 },
+  other: { label: 'Other utility point', short: 'Other', code: '', tone: 'teal', color: '#0D9488', priority: 7 },
 };
 
 export const PIN_TYPES = Object.keys(PIN_META) as PinType[];

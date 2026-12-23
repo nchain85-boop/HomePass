@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { CloseMark } from './symbols';
 
 interface Props {
   open: boolean;
@@ -46,7 +46,7 @@ export function Drawer({ open, onClose, title, subtitle, accent, children, foote
             {subtitle && <div className="mt-0.5 text-sm text-slate-500">{subtitle}</div>}
           </div>
           <button type="button" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-[3px] text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Close">
-            <X className="size-5" aria-hidden />
+            <CloseMark className="size-5" />
           </button>
         </div>
         <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">{children}</div>

@@ -1,4 +1,3 @@
-import { AlertTriangle, CheckCircle2, Clock, type LucideIcon } from 'lucide-react';
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { EPC_COLOURS } from '../lib/constants';
 import type { DueStatus, EpcRating, WarrantyStatus } from '../types/property';
@@ -22,10 +21,9 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: 'sm' | 'md';
-  icon?: LucideIcon;
 }
 
-export function Button({ variant = 'secondary', size = 'md', icon: Icon, className, children, type = 'button', ...rest }: ButtonProps) {
+export function Button({ variant = 'secondary', size = 'md', className, children, type = 'button', ...rest }: ButtonProps) {
   return (
     <button
       type={type}
@@ -38,7 +36,6 @@ export function Button({ variant = 'secondary', size = 'md', icon: Icon, classNa
       )}
       {...rest}
     >
-      {Icon && <Icon className={size === 'sm' ? 'size-4' : 'size-[18px]'} strokeWidth={1.75} aria-hidden />}
       {children}
     </button>
   );
@@ -142,19 +139,36 @@ export function SelectField<T extends string>({ label, value, options, onChange,
 
 /* ─── Status marks ────────────────────────────────────────────────────── */
 
-const DUE_META: Record<DueStatus, { label: string; className: string; icon: LucideIcon }> = {
-  valid: { label: 'Valid', className: 'text-teal-700', icon: CheckCircle2 },
-  'due-soon': { label: 'Due soon', className: 'text-amber-800', icon: Clock },
-  'action-needed': { label: 'Action needed', className: 'text-red-700', icon: AlertTriangle },
+const DUE_META: Record<DueStatus, { label: string; className: string }> = {
+  valid: { label: 'Valid', className: 'text-teal-700' },
+  'due-soon': { label: 'Due soon', className: 'text-amber-800' },
+  'action-needed': { label: 'Action needed', className: 'text-red-700' },
 };
 
-/** Icon + word, so status never relies on colour alone. */
+/**
+ * Shape + word, so status never relies on colour alone: a full disc when
+ * valid, a half-filled disc when due soon, a solid triangle when overdue.
+ */
+function StatusMark({ status }: { status: DueStatus }) {
+  return (
+    <svg viewBox="0 0 12 12" className="size-3 shrink-0" aria-hidden focusable="false">
+      {status === 'valid' && <circle cx="6" cy="6" r="5" fill="currentColor" />}
+      {status === 'due-soon' && (
+        <>
+          <circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M6 1.6a4.4 4.4 0 0 1 0 8.8z" fill="currentColor" />
+        </>
+      )}
+      {status === 'action-needed' && <path d="M6 0.8 11.4 11H0.6z" fill="currentColor" />}
+    </svg>
+  );
+}
+
 export function StatusBadge({ status }: { status: DueStatus }) {
   const meta = DUE_META[status];
-  const Icon = meta.icon;
   return (
-    <span className={cx('status-badge inline-flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap', meta.className)}>
-      <Icon className="size-4" strokeWidth={2} aria-hidden />
+    <span className={cx('status-badge inline-flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap', meta.className)}>
+      <StatusMark status={status} />
       {meta.label}
     </span>
   );
@@ -206,11 +220,10 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cx('rounded-[3px] border border-line bg-white', className)}>{children}</div>;
 }
 
-export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="border border-dashed border-line-strong px-4 py-8 text-center">
-      <Icon className="mx-auto size-6 text-slate-400" strokeWidth={1.5} aria-hidden />
-      <p className="mt-2 text-[15px] font-medium text-slate-800">{title}</p>
+      <p className="text-[15px] font-medium text-slate-800">{title}</p>
       {children && <div className="mt-1 text-sm text-slate-600">{children}</div>}
     </div>
   );

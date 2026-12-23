@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { PIN_META } from '../lib/constants';
+import { PinGlyph } from './symbols';
 import type { Floor, Room, Selection, UtilityPin } from '../types/property';
 
 /** Pixels (SVG user units) per metre. */
@@ -113,7 +114,7 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
   return (
     <svg
       ref={svgRef}
-      viewBox={`${-M} ${-M} ${W + M * 1.4} ${H + M * 1.4}`}
+      viewBox={`${-M} ${-M} ${W + M * 1.8} ${H + M * 1.4}`}
       className={className}
       style={{ touchAction: editable && !printMode ? 'none' : 'manipulation', userSelect: 'none', ...style }}
       onPointerMove={move}
@@ -234,7 +235,6 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
       {/* Utility pins */}
       {pins.map((p) => {
         const meta = PIN_META[p.type];
-        const Icon = meta.icon;
         const isSel = selected?.kind === 'pin' && selected.id === p.id;
         return (
           <g
@@ -250,11 +250,10 @@ export function FloorPlanCanvas({ floor, rooms, pins, editable, selected, onSele
             className={printMode ? undefined : 'pin-marker'}
           >
             {isSel && <circle r={25} fill={meta.color} fillOpacity={0.18} stroke={meta.color} strokeWidth={2} />}
-            <circle r={17} fill={meta.color} stroke="#FFFFFF" strokeWidth={3} />
-            <Icon x={-10} y={-10} width={20} height={20} color="#FFFFFF" strokeWidth={2.25} style={{ pointerEvents: 'none' }} />
+            <PinGlyph type={p.type} r={17} />
             {(isSel || printMode) && (
               <g style={{ pointerEvents: 'none' }}>
-                <rect x={22} y={-11} rx={4} height={22} width={Math.max(54, (p.label || meta.short).length * 7 + 14)} fill="#0F172A" />
+                <rect x={22} y={-11} rx={1} height={22} width={Math.max(54, (p.label || meta.short).length * 7 + 14)} fill="#0F172A" />
                 <text x={29} y={4} fontSize={12} fontWeight={600} fill="#FFFFFF">
                   {p.label || meta.short}
                 </text>

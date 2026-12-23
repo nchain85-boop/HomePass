@@ -1,4 +1,3 @@
-import { CheckCircle2, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { COMPLIANCE_CATEGORIES } from '../lib/constants';
@@ -78,7 +77,7 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
         subtitle={items.length ? `${summary.charAt(0).toUpperCase()}${summary.slice(1)}.` : 'Gas safety, electrics, windows, roof and other recurring checks.'}
         actions={
           editable && (
-            <Button icon={Plus} onClick={add}>
+            <Button onClick={add}>
               Add certificate
             </Button>
           )
@@ -88,7 +87,7 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
       <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0">
           {items.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title="No certificates recorded">
+            <EmptyState title="No certificates recorded">
               Add the gas safety record, EICR, FENSA certificate and any regular servicing.
             </EmptyState>
           ) : (
@@ -135,7 +134,6 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
                                 </button>
                               )}
                               <button type="button" className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[13px] text-slate-600 underline underline-offset-4 hover:text-slate-900 md:min-h-0" onClick={() => setEditingId(item.id)}>
-                                <Pencil className="size-3.5" aria-hidden />
                                 Edit
                               </button>
                             </span>
@@ -168,14 +166,14 @@ export function ComplianceSection({ property, editable, update, onOpenRoom }: Pr
                               <Button size="sm" variant="primary" onClick={() => setEditingId(null)}>
                                 Done
                               </Button>
-                              <Button size="sm" icon={CheckCircle2} onClick={() => markDone(item)}>
+                              <Button size="sm" onClick={() => markDone(item)}>
                                 Log as done today
                               </Button>
                             </div>
                             <Button
                               size="sm"
                               variant="danger"
-                              icon={Trash2}
+                             
                               onClick={() => {
                                 if (window.confirm(`Remove “${item.title}” from the schedule?`))
                                   update((d) => {

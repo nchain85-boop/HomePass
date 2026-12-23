@@ -1,4 +1,3 @@
-import { CheckCircle2, Eye, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ComplianceSection } from './components/ComplianceSection';
 import { EmergencyPanel } from './components/EmergencyPanel';
@@ -9,6 +8,7 @@ import { PinDrawer } from './components/PinDrawer';
 import { PrintManual } from './components/PrintManual';
 import { PropertyOverview } from './components/PropertyOverview';
 import { RoomDrawer } from './components/RoomDrawer';
+import { CloseMark } from './components/symbols';
 import { cx } from './components/ui';
 import { createSampleProperty } from './data/sampleProperty';
 import { useProperty } from './hooks/useProperty';
@@ -171,7 +171,6 @@ export default function App() {
         {!editable && (
           <div className="border-b border-line bg-slate-50">
             <p className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-[13px] text-slate-700 sm:px-6">
-              <Eye className="size-4 shrink-0 text-teal-700" strokeWidth={1.75} aria-hidden />
               You are viewing the handover copy. Switch to Seller / Edit Mode to make changes.
             </p>
           </div>
@@ -217,10 +216,9 @@ export default function App() {
         {toast && (
           <div className="fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4" role="status" aria-live="polite">
             <div className={cx('toast flex max-w-md items-center gap-2.5 rounded-[4px] px-4 py-3 text-[14px] font-medium text-white shadow-lg', toast.tone === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
-              {toast.tone === 'ok' ? <CheckCircle2 className="size-4 shrink-0 text-teal-300" aria-hidden /> : <TriangleAlert className="size-4 shrink-0" aria-hidden />}
               <span className="min-w-0 break-words">{toast.text}</span>
               <button type="button" onClick={() => setToast(null)} className="ml-1 rounded p-0.5 text-white/70 hover:text-white" aria-label="Dismiss">
-                <X className="size-4" aria-hidden />
+                <CloseMark />
               </button>
             </div>
           </div>

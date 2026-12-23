@@ -1,4 +1,3 @@
-import { Download, FolderOpen, Printer } from 'lucide-react';
 import { useRef } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { formatDate } from '../lib/dates';
@@ -35,10 +34,10 @@ export function HandoverCenter({ property, editable, update, onExport, onImport,
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Button variant="primary" icon={Download} onClick={onExport}>
+        <Button variant="primary" onClick={onExport}>
           Download handover pack
         </Button>
-        <Button variant="amber" icon={Printer} onClick={onPrint}>
+        <Button variant="amber" onClick={onPrint}>
           Print or save as PDF
         </Button>
         <input
@@ -52,7 +51,7 @@ export function HandoverCenter({ property, editable, update, onExport, onImport,
             e.target.value = '';
           }}
         />
-        <Button icon={FolderOpen} onClick={() => fileRef.current?.click()}>
+        <Button onClick={() => fileRef.current?.click()}>
           Open a HomePass file
         </Button>
       </div>

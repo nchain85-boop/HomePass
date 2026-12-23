@@ -1,9 +1,9 @@
-import { Layers, MapPin, Maximize2, Plus, Trash2, Trees, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Recipe } from '../hooks/useProperty';
 import { PIN_META, PIN_TYPES } from '../lib/constants';
 import type { Floor, FloorKind, PinType, Property, Selection } from '../types/property';
 import { sortPins } from './EmergencyPanel';
+import { PinIcon } from './symbols';
 import { FloorPlanCanvas } from './FloorPlanCanvas';
 import { Button, Card, SectionHeader, cx } from './ui';
 
@@ -73,32 +73,29 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
         actions={
           editable && (
             <>
-              <Button variant="primary" icon={Plus} onClick={() => onAddRoom(floor)}>
+              <Button variant="primary" onClick={() => onAddRoom(floor)}>
                 Add room
               </Button>
               <div className="relative" ref={menuRef}>
-                <Button variant="amber" icon={MapPin} onClick={() => setPinMenu((v) => !v)} aria-expanded={pinMenu} aria-haspopup="menu">
+                <Button variant="amber" onClick={() => setPinMenu((v) => !v)} aria-expanded={pinMenu} aria-haspopup="menu">
                   Drop utility pin
                 </Button>
                 {pinMenu && (
                   <div role="menu" className="absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-[3px] border border-line bg-white py-1 shadow-xl">
                     {PIN_TYPES.map((t) => {
                       const meta = PIN_META[t];
-                      const Icon = meta.icon;
                       return (
                         <button
                           key={t}
                           role="menuitem"
                           type="button"
-                          className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 py-1.5 text-left text-[15px] text-slate-800 hover:bg-slate-50"
                           onClick={() => {
                             setPinMenu(false);
                             onDropPin(floor, t);
                           }}
                         >
-                          <span className="grid size-6 place-items-center rounded-full text-white" style={{ backgroundColor: meta.color }}>
-                            <Icon className="size-3.5" aria-hidden />
-                          </span>
+                          <PinIcon type={t} size={26} className="shrink-0" />
                           {meta.label}
                         </button>
                       );
@@ -116,7 +113,6 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
         <div className="flex items-stretch gap-0 overflow-x-auto border-b border-slate-900 bg-white">
           {property.floors.map((f) => {
             const active = f.id === floor.id;
-            const Icon = f.kind === 'exterior' ? Trees : Layers;
             return (
               <button
                 key={f.id}
@@ -128,14 +124,13 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
                 )}
                 aria-current={active ? 'true' : undefined}
               >
-                <Icon className={cx('size-4', active ? 'text-teal-300' : 'text-slate-400')} strokeWidth={1.75} aria-hidden />
                 {f.name}
               </button>
             );
           })}
           {editable && (
             <button type="button" onClick={onAddFloor} className="flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 px-4 text-[15px] font-medium text-teal-700 hover:bg-teal-50">
-              <Plus className="size-4" aria-hidden /> Add floor
+              Add floor
             </button>
           )}
         </div>
@@ -155,7 +150,7 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
             </label>
             <DimInput label="Width (m)" value={floor.width} min={Math.max(3, ...rooms.map((r) => r.x + r.w))} onChange={(v) => setFloor('width', v)} />
             <DimInput label="Depth (m)" value={floor.height} min={Math.max(3, ...rooms.map((r) => r.y + r.h))} onChange={(v) => setFloor('height', v)} />
-            <Button variant="danger" size="sm" icon={Trash2} onClick={deleteFloor} disabled={property.floors.length <= 1} className="h-9 sm:ml-auto">
+            <Button variant="danger" size="sm" onClick={deleteFloor} disabled={property.floors.length <= 1} className="h-9 sm:ml-auto">
               Delete floor
             </Button>
           </div>
@@ -164,15 +159,15 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_17rem]">
           {/* Canvas */}
           <div className="relative border-b border-line lg:border-b-0 lg:border-r">
-            <div className="absolute right-3 top-3 z-10 flex overflow-hidden rounded-[3px] border border-line bg-white/95 shadow-sm">
-              <button type="button" className="grid size-8 place-items-center text-slate-600 hover:bg-slate-50 disabled:opacity-30" onClick={() => setZoomIdx((i) => Math.max(0, i - 1))} disabled={zoomIdx === 0} aria-label="Zoom out">
-                <ZoomOut className="size-4" aria-hidden />
+            <div className="absolute right-3 top-3 z-10 flex overflow-hidden rounded-[3px] border border-line-strong bg-white">
+              <button type="button" className="grid size-9 cursor-pointer place-items-center text-slate-700 hover:bg-slate-50 disabled:cursor-default disabled:opacity-30" onClick={() => setZoomIdx((i) => Math.max(0, i - 1))} disabled={zoomIdx === 0} aria-label="Zoom out">
+                <span aria-hidden className="text-[18px] leading-none">−</span>
               </button>
-              <button type="button" className="grid h-8 place-items-center border-x border-line px-2 text-[11px] text-slate-600 hover:bg-slate-50" onClick={() => setZoomIdx(0)} aria-label="Fit to width">
-                {zoomIdx === 0 ? <Maximize2 className="size-3.5" aria-hidden /> : `${Math.round(zoom * 100)}%`}
+              <button type="button" className="grid h-9 min-w-12 cursor-pointer place-items-center border-x border-line px-2 text-[13px] text-slate-700 hover:bg-slate-50" onClick={() => setZoomIdx(0)} aria-label="Fit to width">
+                {zoomIdx === 0 ? 'Fit' : `${Math.round(zoom * 100)}%`}
               </button>
-              <button type="button" className="grid size-8 place-items-center text-slate-600 hover:bg-slate-50 disabled:opacity-30" onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))} disabled={zoomIdx === ZOOMS.length - 1} aria-label="Zoom in">
-                <ZoomIn className="size-4" aria-hidden />
+              <button type="button" className="grid size-9 cursor-pointer place-items-center text-slate-700 hover:bg-slate-50 disabled:cursor-default disabled:opacity-30" onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))} disabled={zoomIdx === ZOOMS.length - 1} aria-label="Zoom in">
+                <span aria-hidden className="text-[18px] leading-none">+</span>
               </button>
             </div>
             <div className="max-h-[72vh] overflow-auto bg-white p-3 sm:p-5">
@@ -244,7 +239,6 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
               {pins.length === 0 && <li className="text-sm text-slate-500">No utility pins on this floor.</li>}
               {sortPins(pins).map((p) => {
                 const meta = PIN_META[p.type];
-                const Icon = meta.icon;
                 const active = selected?.kind === 'pin' && selected.id === p.id;
                 return (
                   <li key={p.id}>
@@ -253,9 +247,7 @@ export function FloorPlanSection({ property, editable, update, activeFloorId, on
                       onClick={() => onSelect({ kind: 'pin', id: p.id })}
                       className={cx('flex w-full items-center gap-2 rounded-[3px] px-2.5 py-2 text-left text-sm transition-colors', active ? 'bg-white shadow-sm ring-1 ring-amber-500/40' : 'text-slate-700 hover:bg-white')}
                     >
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: meta.color }}>
-                        <Icon className="size-3" aria-hidden />
-                      </span>
+                      <PinIcon type={p.type} size={24} className="shrink-0" />
                       <span className="flex-1 truncate">{p.label || meta.label}</span>
                     </button>
                   </li>
